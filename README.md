@@ -1,6 +1,45 @@
 # TRON2_Monitor
 A ROS 2-based monitoring and diagnostics framework for TRON2 robots, integrating real-time motion visualization, policy telemetry, state estimation, external force monitoring, and multi-robot collaboration analysis.
 
+## 仓库结构
+
+源码按实验功能组织，当前通过一个 ROS 2 包 `tron2_monitor` 构建和发布。新增节点、配置或测试时，在对应模块开发，并在 `src/tron2_monitor/CMakeLists.txt` 注册安装或测试目标。
+
+```text
+TRON2_Monitor/
+├── src/tron2_monitor/          # ROS 2 包清单与构建入口
+├── third_party/
+│   ├── ros2-bridger/           # 预留厂商 bridge 集成
+│   └── robot-visualization/    # 预留第三方可视化集成
+├── tron2_description/          # SFYG 官方模型安装规则
+│   ├── urdf/                   # 预留实验室自有模型描述
+│   └── meshes/                 # 预留与自有模型匹配的网格
+├── tron2_telemetry/
+│   ├── sdk_bridge/             # 关节与 IMU 接入、演示源与字段转换测试
+│   ├── policy_monitor/         # P2 策略推理、动作与目标遥测
+│   └── motor_monitor/          # 电机状态、温度和反馈采集
+├── tron2_visualization/
+│   ├── rviz/                   # 单机模型布局
+│   ├── plotjuggler/            # 预留实机关节与策略曲线布局
+│   └── launch/                 # 实时、录制与回放启动文件
+├── tron2_diagnostics/
+│   ├── tracking_error/         # 指令与反馈误差
+│   ├── latency_monitor/        # 采样、推理与传输时延
+│   └── stability_monitor/      # 支撑与稳定性指标
+├── tron2_state_estimation/     # P3 基座状态、接触观测与漂移评估
+├── tron2_force_estimation/
+│   ├── gmo/                    # 广义动量观测器
+│   └── force_visualization/    # 估算力与参考坐标系显示
+├── tron2_multi_robot/
+│   ├── formation_monitor/      # 编队相对位姿与同步
+│   └── payload_monitor/        # 协同搬运载荷
+├── recording/                  # rosbag2 录制与回放 QoS
+├── analysis/                   # 离线 MCAP 质量检查
+└── README.md
+```
+
+只含 `.gitkeep` 的目录用于后续开发。当前官方 URDF、网格和授权文件仍从锁定版本的 `.model-cache` 安装；实验录包保存在本地 `bags/`。安装后的包名、配置路径、可执行文件名和模型资源 URI 与 P0/P1 一致。
+
 ## 单机运行（P0 / P1）
 
 当前目标模型为 **SFYG_TRON2A，双足、单支六轴机械臂和双指夹爪**。启动前核对铭牌的 A/B 后缀。仓库提供 ROS 2 Humble 包 `tron2_monitor`。同一份 RViz 配置适用于合成数据、真机和离线回放。模型以机身为固定坐标系，当前画面显示关节运动，场地中的基座轨迹留给 P3。

@@ -1,0 +1,7 @@
+set(MODEL_ROOT "${repo_root}/.model-cache" CACHE PATH "LimX model checkout")
+set(model_dir "${MODEL_ROOT}/tron2a/SFYG_TRON2A")
+if(NOT EXISTS "${model_dir}/urdf/robot.urdf" OR NOT IS_DIRECTORY "${model_dir}/meshes")
+  message(FATAL_ERROR "Fetch the pinned SFYG model as described in README.md or set MODEL_ROOT")
+endif()
+install(DIRECTORY "${model_dir}/urdf" "${model_dir}/meshes" DESTINATION share/${PROJECT_NAME}/tron2a/SFYG_TRON2A)
+install(FILES "${MODEL_ROOT}/LICENSE" "${MODEL_ROOT}/NOTICE" DESTINATION share/${PROJECT_NAME}/model_licenses)

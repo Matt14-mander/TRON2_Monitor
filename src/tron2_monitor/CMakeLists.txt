@@ -1,17 +1,17 @@
 cmake_minimum_required(VERSION 3.8)
 project(tron2_monitor)
 find_package(ament_cmake REQUIRED)
-set(MODEL_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.model-cache" CACHE PATH "LimX model checkout")
-set(model_dir "${MODEL_ROOT}/tron2a/SFYG_TRON2A")
-if(NOT EXISTS "${model_dir}/urdf/robot.urdf" OR NOT IS_DIRECTORY "${model_dir}/meshes")
-  message(FATAL_ERROR "Fetch the pinned SFYG model as described in README.md or set MODEL_ROOT")
-endif()
-install(DIRECTORY "${model_dir}/urdf" "${model_dir}/meshes" DESTINATION share/${PROJECT_NAME}/tron2a/SFYG_TRON2A)
-install(FILES "${MODEL_ROOT}/LICENSE" "${MODEL_ROOT}/NOTICE" DESTINATION share/${PROJECT_NAME}/model_licenses)
-install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/source_node.py scripts/inspect_bag.py DESTINATION lib/${PROJECT_NAME})
+get_filename_component(repo_root "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
+include("${repo_root}/tron2_description/install_model.cmake")
+
+install(DIRECTORY "${repo_root}/tron2_visualization/launch/" DESTINATION share/${PROJECT_NAME}/launch
+        FILES_MATCHING PATTERN "*.launch.py")
+install(FILES "${repo_root}/tron2_visualization/rviz/monitor.rviz"
+              "${repo_root}/recording/bag_qos.yaml" DESTINATION share/${PROJECT_NAME}/config)
+install(PROGRAMS "${repo_root}/tron2_telemetry/sdk_bridge/source_node.py"
+                 "${repo_root}/analysis/inspect_bag.py" DESTINATION lib/${PROJECT_NAME})
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
-  ament_add_pytest_test(sdk_fields test/test_sdk_fields.py)
+  ament_add_pytest_test(sdk_fields "${repo_root}/tron2_telemetry/sdk_bridge/test/test_sdk_fields.py")
 endif()
 ament_package()
