@@ -1,0 +1,28 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Fixed Frame: r1/base_Link
+    Background Color: 45; 48; 55
+  Displays:
+    - Class: rviz_default_plugins/RobotModel
+      Name: SFYG
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /r1/robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      TF Prefix: r1
+      Visual Enabled: true
+    - Class: rviz_default_plugins/TF
+      Name: Frames
+      Enabled: false
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 2.8
+      Pitch: 0.35
+      Yaw: 0.85
