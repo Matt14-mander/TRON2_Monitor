@@ -23,6 +23,7 @@ TRON2_Monitor/
 │   ├── plotjuggler/            # 预留实机关节与策略曲线布局
 │   └── launch/                 # 实时、录制与回放启动文件
 ├── tron2_diagnostics/
+│   ├── telemetry_health/       # SFYG 分组在线自检、诊断配置及回归测试
 │   ├── tracking_error/         # 指令与反馈误差
 │   ├── latency_monitor/        # 采样、推理与传输时延
 │   └── stability_monitor/      # 支撑与稳定性指标
@@ -50,7 +51,7 @@ TRON2_Monitor/
 
 ```bash
 source /opt/ros/humble/setup.bash
-sudo apt install python3-colcon-common-extensions ros-humble-rviz2 ros-humble-robot-state-publisher ros-humble-rosbag2 ros-humble-rosbag2-storage-mcap
+sudo apt install python3-colcon-common-extensions ros-humble-rviz2 ros-humble-robot-state-publisher ros-humble-rosbag2 ros-humble-rosbag2-storage-mcap ros-humble-diagnostic-updater ros-humble-diagnostic-aggregator
 git clone --filter=blob:none --sparse https://github.com/limxdynamics/tron2-robot-description.git .model-cache
 git -C .model-cache checkout --detach 72450f9a0e610d623e6b8eeff300b930067282d9
 git -C .model-cache sparse-checkout set tron2a/SFYG_TRON2A/urdf tron2a/SFYG_TRON2A/meshes
@@ -75,6 +76,21 @@ ros2 launch tron2_monitor monitor.launch.py source:=sdk robot_ip:=10.192.1.2 map
 ```
 
 可通过 `notes:='firmware=... sdk=... clock=... calibration=...'` 将实验条件随包记录。P0 先取一段静止数据和已知的单关节动作，逐项对照 RViz 方向、零位及 IMU 重力轴，再进入连续录制。标准化输出为 `/r1/joint_states`、`/r1/imu`；`effort` 在 SDK 模式下表示电机估算输出力矩。夹爪缺测会在验包报告中列出。
+
+### 在线遥测自检（ROS 2 Humble）
+
+实时启动模式默认运行独立自检节点。节点订阅标准关节与 IMU 反馈，按左腿、右腿、六轴臂、夹爪及 IMU 发布到 `/diagnostics`。每个关节独立计时；腿部持续上报时，机械臂断流仍可单独检出。实时录制自动保存原始诊断。回放时播放包内已有的诊断，旧包仍可用于查看姿态和传感器数据。
+
+```bash
+ros2 launch tron2_monitor monitor.launch.py source:=demo aggregate:=true
+# 在同一 DDS 域的另一个终端查看
+ros2 topic echo /diagnostics --once
+ros2 topic echo /diagnostics_agg --once
+```
+
+安装了 `rqt_robot_monitor` 的工作站可以打开聚合树 `/r1/Telemetry`。状态字段 `missing` 表示尚未收到有效样本，`stale` 列出超时关节，`oldest_valid_age_s` 给出组内最久未更新的已观测通道年龄。最近 32 个有效到达时刻用于估计各通道接收频率，组内取最低值。到达间隔使用本机单调时钟，源时戳单独统计重复和倒退。统计范围从标准化话题的订阅端开始；上游适配器已丢弃的样本只会表现为反馈减少或中断。
+
+自检默认每 0.2 秒发布一次，超时初值为 1 秒，最低频率告警默认关闭。按现场数据修改 `tron2_diagnostics/telemetry_health/sfyg.yaml` 的副本，通过 `health_config:=/绝对路径/sfyg.yaml` 加载。例如在 `ros__parameters` 下添加 `arm.timeout_s: 0.5` 或 `arm.minimum_hz: 10.0`。以上数值仅为配置示例。夹爪默认可选，从未提供夹爪反馈时状态显示为可选数据缺失；实验依赖夹爪时设置 `gripper.required: true`。
 
 ### 离线复盘与 P1 验收
 

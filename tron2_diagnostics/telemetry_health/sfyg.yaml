@@ -1,0 +1,8 @@
+/r1/telemetry_health:
+  ros__parameters:
+    diagnostic_updater.period: 0.2
+    left_leg.members: [proximal_pitch_L_Joint, proximal_roll_L_Joint, proximal_yaw_L_Joint, knee_L_Joint, ankle_pitch_L_Joint]
+    right_leg.members: [proximal_pitch_R_Joint, proximal_roll_R_Joint, proximal_yaw_R_Joint, knee_R_Joint, ankle_pitch_R_Joint]
+    arm.members: [arm1_Joint, arm2_Joint, arm3_Joint, arm4_Joint, arm5_Joint, arm6_Joint]
+    gripper.members: [gripper1_Joint, gripper2_Joint]
+    gripper.required: false

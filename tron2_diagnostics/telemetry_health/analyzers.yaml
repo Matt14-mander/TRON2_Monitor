@@ -1,0 +1,7 @@
+analyzers:
+  ros__parameters:
+    path: r1
+    telemetry:
+      type: diagnostic_aggregator/GenericAnalyzer
+      path: Telemetry
+      startswith: ['telemetry_health: r1/']
